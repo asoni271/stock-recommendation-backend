@@ -1,0 +1,214 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-price-alerts-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: price_alerts
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_price_alerts
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stock_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: condition_type
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_price
+                  type: NUMERIC(19, 4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: triggered_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: price_alerts
+            baseColumnNames: user_id
+            constraintName: fk_price_alerts_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: price_alerts
+            baseColumnNames: stock_id
+            constraintName: fk_price_alerts_stock
+            referencedTableName: stocks
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: price_alerts
+            indexName: idx_price_alerts_stock_status
+            columns:
+              - column:
+                  name: stock_id
+              - column:
+                  name: status
+        - createIndex:
+            tableName: price_alerts
+            indexName: idx_price_alerts_user_status
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: status
+
+  - changeSet:
+      id: 007-create-notifications-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: notifications
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_notifications
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notification_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: message
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: UNREAD
+                  constraints:
+                    nullable: false
+              - column:
+                  name: read_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: notifications
+            baseColumnNames: user_id
+            constraintName: fk_notifications_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: notifications
+            indexName: idx_notifications_user_status_created
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: status
+              - column:
+                  name: created_at
+
+  - changeSet:
+      id: 007-create-notification-delivery-attempts-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: notification_delivery_attempts
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_notification_delivery_attempts
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempt_number
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempted_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_message
+                  type: TEXT
+        - addForeignKeyConstraint:
+            baseTableName: notification_delivery_attempts
+            baseColumnNames: notification_id
+            constraintName: fk_notification_delivery_attempts_notification
+            referencedTableName: notifications
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: notification_delivery_attempts
+            indexName: idx_notification_delivery_attempts_notification_id
+            columns:
+              - column:
+                  name: notification_id

@@ -1,0 +1,189 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-create-portfolios-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: portfolios
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_portfolios
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(500)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: portfolios
+            baseColumnNames: user_id
+            constraintName: fk_portfolios_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: portfolios
+            indexName: idx_portfolios_user_id
+            columns:
+              - column:
+                  name: user_id
+
+  - changeSet:
+      id: 009-create-portfolio-holdings-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: portfolio_holdings
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_portfolio_holdings
+                    nullable: false
+              - column:
+                  name: portfolio_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stock_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: NUMERIC(19, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: average_buy_price
+                  type: NUMERIC(19, 4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: portfolio_holdings
+            baseColumnNames: portfolio_id
+            constraintName: fk_portfolio_holdings_portfolio
+            referencedTableName: portfolios
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: portfolio_holdings
+            baseColumnNames: stock_id
+            constraintName: fk_portfolio_holdings_stock
+            referencedTableName: stocks
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            tableName: portfolio_holdings
+            columnNames: portfolio_id, stock_id
+            constraintName: uk_portfolio_holdings_portfolio_stock
+
+  - changeSet:
+      id: 009-create-portfolio-transactions-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: portfolio_transactions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_portfolio_transactions
+                    nullable: false
+              - column:
+                  name: portfolio_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stock_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: transaction_type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: NUMERIC(19, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: NUMERIC(19, 4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: transaction_date
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: portfolio_transactions
+            baseColumnNames: portfolio_id
+            constraintName: fk_portfolio_transactions_portfolio
+            referencedTableName: portfolios
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: portfolio_transactions
+            baseColumnNames: stock_id
+            constraintName: fk_portfolio_transactions_stock
+            referencedTableName: stocks
+            referencedColumnNames: id
+        - createIndex:
+            tableName: portfolio_transactions
+            indexName: idx_portfolio_transactions_portfolio_date
+            columns:
+              - column:
+                  name: portfolio_id
+              - column:
+                  name: transaction_date

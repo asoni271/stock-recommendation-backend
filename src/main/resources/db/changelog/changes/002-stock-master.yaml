@@ -1,0 +1,251 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-exchanges-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: exchanges
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_exchanges
+                    nullable: false
+              - column:
+                  name: code
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_exchanges_code
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: country
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: timezone
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-sectors-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: sectors
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_sectors
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_sectors_name
+              - column:
+                  name: description
+                  type: TEXT
+
+  - changeSet:
+      id: 002-create-industries-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: industries
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_industries
+                    nullable: false
+              - column:
+                  name: sector_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+        - addForeignKeyConstraint:
+            baseTableName: industries
+            baseColumnNames: sector_id
+            constraintName: fk_industries_sector
+            referencedTableName: sectors
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            tableName: industries
+            columnNames: sector_id, name
+            constraintName: uk_industries_sector_name
+
+  - changeSet:
+      id: 002-create-stocks-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: stocks
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_stocks
+                    nullable: false
+              - column:
+                  name: symbol
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: company_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: exchange_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sector_id
+                  type: UUID
+              - column:
+                  name: industry_id
+                  type: UUID
+              - column:
+                  name: instrument_key
+                  type: VARCHAR(100)
+              - column:
+                  name: isin
+                  type: VARCHAR(20)
+              - column:
+                  name: market_cap
+                  type: NUMERIC(20, 2)
+              - column:
+                  name: market_cap_category
+                  type: VARCHAR(20)
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: stocks
+            baseColumnNames: exchange_id
+            constraintName: fk_stocks_exchange
+            referencedTableName: exchanges
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: stocks
+            baseColumnNames: sector_id
+            constraintName: fk_stocks_sector
+            referencedTableName: sectors
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: stocks
+            baseColumnNames: industry_id
+            constraintName: fk_stocks_industry
+            referencedTableName: industries
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            tableName: stocks
+            columnNames: exchange_id, symbol
+            constraintName: uk_stocks_exchange_symbol
+        - createIndex:
+            tableName: stocks
+            indexName: idx_stocks_symbol
+            columns:
+              - column:
+                  name: symbol
+        - createIndex:
+            tableName: stocks
+            indexName: idx_stocks_instrument_key
+            columns:
+              - column:
+                  name: instrument_key
+        - createIndex:
+            tableName: stocks
+            indexName: idx_stocks_isin
+            columns:
+              - column:
+                  name: isin
+
+  - changeSet:
+      id: 002-create-stock-metadata-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: stock_metadata
+            columns:
+              - column:
+                  name: stock_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_stock_metadata
+                    nullable: false
+              - column:
+                  name: website
+                  type: VARCHAR(255)
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: logo_url
+                  type: VARCHAR(500)
+              - column:
+                  name: listing_date
+                  type: DATE
+              - column:
+                  name: metadata
+                  type: JSONB
+        - addForeignKeyConstraint:
+            baseTableName: stock_metadata
+            baseColumnNames: stock_id
+            constraintName: fk_stock_metadata_stock
+            referencedTableName: stocks
+            referencedColumnNames: id
+            onDelete: CASCADE

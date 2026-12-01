@@ -1,0 +1,266 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-recommendation-runs-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: recommendation_runs
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_recommendation_runs
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+              - column:
+                  name: algorithm_version
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: trigger_type
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: completed_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: status
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: candidate_count
+                  type: INTEGER
+              - column:
+                  name: result_count
+                  type: INTEGER
+        - addForeignKeyConstraint:
+            baseTableName: recommendation_runs
+            baseColumnNames: user_id
+            constraintName: fk_recommendation_runs_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: recommendation_runs
+            indexName: idx_recommendation_runs_user_started
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: started_at
+
+  - changeSet:
+      id: 005-create-recommendation-results-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: recommendation_results
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_recommendation_results
+                    nullable: false
+              - column:
+                  name: recommendation_run_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stock_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rank
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: final_score
+                  type: NUMERIC(12, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: TEXT
+              - column:
+                  name: generated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+        - addForeignKeyConstraint:
+            baseTableName: recommendation_results
+            baseColumnNames: recommendation_run_id
+            constraintName: fk_recommendation_results_run
+            referencedTableName: recommendation_runs
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: recommendation_results
+            baseColumnNames: user_id
+            constraintName: fk_recommendation_results_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: recommendation_results
+            baseColumnNames: stock_id
+            constraintName: fk_recommendation_results_stock
+            referencedTableName: stocks
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: recommendation_results
+            indexName: idx_recommendation_results_user_generated
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: generated_at
+
+  - changeSet:
+      id: 005-create-recommendation-score-details-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: recommendation_score_details
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_recommendation_score_details
+                    nullable: false
+              - column:
+                  name: recommendation_result_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: score_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: score
+                  type: NUMERIC(12, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: weight
+                  type: NUMERIC(12, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: contribution
+                  type: NUMERIC(12, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: explanation
+                  type: TEXT
+        - addForeignKeyConstraint:
+            baseTableName: recommendation_score_details
+            baseColumnNames: recommendation_result_id
+            constraintName: fk_recommendation_score_details_result
+            referencedTableName: recommendation_results
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: recommendation_score_details
+            indexName: idx_recommendation_score_details_result_id
+            columns:
+              - column:
+                  name: recommendation_result_id
+
+  - changeSet:
+      id: 005-create-user-stock-preferences-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: user_stock_preferences
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_user_stock_preferences
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sector_id
+                  type: UUID
+              - column:
+                  name: industry_id
+                  type: UUID
+              - column:
+                  name: preference_score
+                  type: NUMERIC(12, 6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: user_stock_preferences
+            baseColumnNames: user_id
+            constraintName: fk_user_stock_preferences_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: user_stock_preferences
+            baseColumnNames: sector_id
+            constraintName: fk_user_stock_preferences_sector
+            referencedTableName: sectors
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: user_stock_preferences
+            baseColumnNames: industry_id
+            constraintName: fk_user_stock_preferences_industry
+            referencedTableName: industries
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: user_stock_preferences
+            indexName: idx_user_stock_preferences_user_id
+            columns:
+              - column:
+                  name: user_id

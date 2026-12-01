@@ -1,8 +1,19 @@
 databaseChangeLog:
-  - changeSet:
-      id: 1
-      author: developer
-      comment: Initial database migration
-      changes:
-        - sql:
-            sql: SELECT 1;
+  - include:
+      file: db/changelog/changes/001-user-security.yaml
+  - include:
+      file: db/changelog/changes/002-stock-master.yaml
+  - include:
+      file: db/changelog/changes/003-user-activity.yaml
+  - include:
+      file: db/changelog/changes/004-watchlist.yaml
+  - include:
+      file: db/changelog/changes/005-recommendation-engine.yaml
+  - include:
+      file: db/changelog/changes/006-market-data.yaml
+  - include:
+      file: db/changelog/changes/007-alerts-notifications.yaml
+  - include:
+      file: db/changelog/changes/008-kafka-event-processing.yaml
+  - include:
+      file: db/changelog/changes/009-portfolio.yaml
