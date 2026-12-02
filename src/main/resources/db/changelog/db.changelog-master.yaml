@@ -17,3 +17,7 @@ databaseChangeLog:
       file: db/changelog/changes/008-kafka-event-processing.yaml
   - include:
       file: db/changelog/changes/009-portfolio.yaml
+  - include:
+      file: db/changelog/changes/010-user-activity-tracking.yaml
+  - include:
+      file: db/changelog/changes/011-watchlist-activity-type.yaml

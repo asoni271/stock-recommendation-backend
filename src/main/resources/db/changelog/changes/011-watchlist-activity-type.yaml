@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-seed-activity-type-watchlist-removed
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'WATCHLIST_REMOVED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: WATCHLIST_REMOVED
+              - column:
+                  name: description
+                  value: User removes a stock from a watchlist
+              - column:
+                  name: default_weight
+                  valueNumeric: 0.0000

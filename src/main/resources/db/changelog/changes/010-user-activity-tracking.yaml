@@ -1,0 +1,141 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-make-user-activities-stock-id-nullable
+      author: developer
+      changes:
+        - dropNotNullConstraint:
+            tableName: user_activities
+            columnName: stock_id
+            columnDataType: UUID
+
+  - changeSet:
+      id: 010-seed-activity-type-stock-viewed
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'STOCK_VIEWED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: STOCK_VIEWED
+              - column:
+                  name: description
+                  value: User views stock details
+              - column:
+                  name: default_weight
+                  valueNumeric: 1.0000
+
+  - changeSet:
+      id: 010-seed-activity-type-stock-searched
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'STOCK_SEARCHED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: STOCK_SEARCHED
+              - column:
+                  name: description
+                  value: User searches for a stock or query
+              - column:
+                  name: default_weight
+                  valueNumeric: 2.0000
+
+  - changeSet:
+      id: 010-seed-activity-type-chart-viewed
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'CHART_VIEWED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: CHART_VIEWED
+              - column:
+                  name: description
+                  value: User opens a stock chart
+              - column:
+                  name: default_weight
+                  valueNumeric: 2.0000
+
+  - changeSet:
+      id: 010-seed-activity-type-stock-compared
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'STOCK_COMPARED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: STOCK_COMPARED
+              - column:
+                  name: description
+                  value: User compares two or more stocks
+              - column:
+                  name: default_weight
+                  valueNumeric: 3.0000
+
+  - changeSet:
+      id: 010-seed-activity-type-watchlist-added
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'WATCHLIST_ADDED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: WATCHLIST_ADDED
+              - column:
+                  name: description
+                  value: User adds a stock to a watchlist
+              - column:
+                  name: default_weight
+                  valueNumeric: 5.0000
+
+  - changeSet:
+      id: 010-seed-activity-type-alert-created
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'ALERT_CREATED'
+      changes:
+        - insert:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: code
+                  value: ALERT_CREATED
+              - column:
+                  name: description
+                  value: User creates a price alert for a stock
+              - column:
+                  name: default_weight
+                  valueNumeric: 4.0000
