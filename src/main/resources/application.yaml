@@ -26,3 +26,22 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    display-request-duration: true
+  default-produces-media-type: application/json
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:c3RvY2stcmVjb21tZW5kYXRpb24tcGxhdGZvcm0tand0LXNlY3JldC1rZXktMjAyNi12MQ==}
+      access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
+      refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
