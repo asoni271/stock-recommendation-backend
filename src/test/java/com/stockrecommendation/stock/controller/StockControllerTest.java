@@ -1,5 +1,9 @@
 package com.stockrecommendation.stock.controller;
 
+import com.stockrecommendation.auth.security.JwtAuthenticationFilter;
+import com.stockrecommendation.auth.security.RestAccessDeniedHandler;
+import com.stockrecommendation.auth.security.RestAuthenticationEntryPoint;
+import com.stockrecommendation.auth.util.JwtUtil;
 import com.stockrecommendation.common.config.SecurityConfig;
 import com.stockrecommendation.common.constant.ErrorCode;
 import com.stockrecommendation.common.constant.ResponseMessages;
@@ -36,7 +40,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(StockController.class)
-@Import({GlobalExceptionHandler.class, SecurityConfig.class})
+@Import({
+        GlobalExceptionHandler.class,
+        SecurityConfig.class,
+        JwtAuthenticationFilter.class,
+        JwtUtil.class,
+        RestAuthenticationEntryPoint.class,
+        RestAccessDeniedHandler.class
+})
 class StockControllerTest {
 
     @Autowired

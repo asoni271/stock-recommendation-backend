@@ -45,3 +45,7 @@ app:
       secret: ${JWT_SECRET:c3RvY2stcmVjb21tZW5kYXRpb24tcGxhdGZvcm0tand0LXNlY3JldC1rZXktMjAyNi12MQ==}
       access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
       refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+
+ml:
+  service:
+    base-url: ${ML_SERVICE_BASE_URL:http://localhost:8000}

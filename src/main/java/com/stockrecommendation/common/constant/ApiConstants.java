@@ -14,6 +14,7 @@ public final class ApiConstants {
     public static final String ADMIN_STOCKS_BASE_PATH = API_V1_PREFIX + "/admin/stocks";
     public static final String ACTIVITIES_BASE_PATH = API_V1_PREFIX + "/activities";
     public static final String WATCHLISTS_BASE_PATH = API_V1_PREFIX + "/watchlists";
+    public static final String RECOMMENDATIONS_BASE_PATH = API_V1_PREFIX + "/recommendations";
 
     public static final String ACTIVITY_TYPE_STOCK_SEARCHED = "STOCK_SEARCHED";
     public static final String ACTIVITY_TYPE_WATCHLIST_ADDED = "WATCHLIST_ADDED";
