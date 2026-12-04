@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-update-watchlist-removed-weight
+      author: developer
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: "1"
+            sql: SELECT COUNT(*) FROM activity_types WHERE code = 'WATCHLIST_REMOVED'
+      changes:
+        - update:
+            tableName: activity_types
+            columns:
+              - column:
+                  name: default_weight
+                  valueNumeric: -5.0000
+            where: code = 'WATCHLIST_REMOVED'

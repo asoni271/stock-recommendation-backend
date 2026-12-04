@@ -4,6 +4,7 @@ import com.stockrecommendation.recommendation.config.RestClientConfig;
 import com.stockrecommendation.recommendation.dto.RecommendationRequest;
 import com.stockrecommendation.recommendation.dto.RecommendationResponse;
 import com.stockrecommendation.recommendation.dto.StockActivityRequest;
+import com.stockrecommendation.recommendation.dto.StockFeatureRequest;
 import com.stockrecommendation.recommendation.properties.MlServiceProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
@@ -55,6 +57,12 @@ class RecommendationMlClientTest {
                 .andExpect(jsonPath("$.activities[0].stock_symbol").value("RELIANCE"))
                 .andExpect(jsonPath("$.activities[0].activity_type").value("STOCK_VIEWED"))
                 .andExpect(jsonPath("$.activities[0].occurred_at").value("2026-12-03T10:00:00Z"))
+                .andExpect(jsonPath("$.stocks[0].stock_symbol").value("RELIANCE"))
+                .andExpect(jsonPath("$.stocks[0].sector").value("Energy"))
+                .andExpect(jsonPath("$.stocks[0].industry").value("Oil, Gas & Consumable Fuels"))
+                .andExpect(jsonPath("$.stocks[0].market_cap_category").value("LARGE"))
+                .andExpect(jsonPath("$.activity_weights.STOCK_VIEWED").value(1.0))
+                .andExpect(jsonPath("$.activity_weights.WATCHLIST_REMOVED").value(-5.0))
                 .andRespond(withSuccess("""
                         {
                           "user_id": "user-123",
@@ -78,6 +86,18 @@ class RecommendationMlClientTest {
                         "STOCK_VIEWED",
                         Instant.parse("2026-12-03T10:00:00Z")
                 )),
+                List.of(new StockFeatureRequest(
+                        "RELIANCE",
+                        "Reliance Industries Limited",
+                        "INE002A01018",
+                        "Energy",
+                        "Oil, Gas & Consumable Fuels",
+                        "LARGE"
+                )),
+                Map.of(
+                        "STOCK_VIEWED", new BigDecimal("1.0000"),
+                        "WATCHLIST_REMOVED", new BigDecimal("-5.0000")
+                ),
                 5
         );
 
